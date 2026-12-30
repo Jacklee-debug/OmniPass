@@ -32,7 +32,12 @@ flutter test --no-pub --concurrency=1 test/visual_acceptance_test.dart
 
 ## GitHub 验证范围
 
-[CI](../../.github/workflows/ci.yml)对主分支推送和面向主分支的拉取请求执行验证，也可以手动触发。[共享检查](../../.github/workflows/verify.yml)在执行项目构建前校验 Gradle Wrapper 与发行包摘要，扫描当前检出树并运行固定摘要的 Gitleaks。随后运行两组 Python 工具自测和 `dart analyze tool`，再调用统一验证脚本。通过后分别编译 Android Debug 和 macOS Release。CI 不上传调试包、DMG 或其他构建产物。
+[CI](../../.github/workflows/ci.yml)对主分支推送和面向主分支的拉取请求执行验证，也可以手动触发。[共享检查](../../.github/workflows/verify.yml)分两步执行。
+
+1. Ubuntu 校验 Gradle Wrapper 与发行包摘要，扫描当前检出树并运行固定摘要的 Gitleaks。随后运行 `python3 tool/verify_test.py`、`dart analyze tool` 和统一验证脚本。
+2. Ubuntu 检查通过后，macOS 运行 `python3 tool/package_release_test.py`。发布工具使用系统自带的 `/usr/bin/ditto` 解压并核对应用包，本地复现这组测试也需要 macOS。
+
+两步均通过后，CI 分别编译 Android Debug 和 macOS Release。CI 不上传调试包、DMG 或其他构建产物。
 
 SDK 与依赖准备集中在[本地组合操作](../../.github/actions/prepare-flutter/action.yml)。界面基准图需要匹配字体和渲染环境，真机覆盖安装与通知送达仍需单独验证。
 

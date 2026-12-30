@@ -36,7 +36,20 @@ jobs:
           "$d/gitleaks" dir --redact=100 --no-banner --no-color .
       - uses: ./.github/actions/prepare-flutter
       - run: python3 tool/verify_test.py
-      - run: python3 tool/package_release_test.py
       # verify.sh owns lib/test analysis and the non-golden regression run.
       - run: dart analyze tool
       - run: bash tool/verify.sh
+
+  package-release-tests:
+    # Exercise the same /usr/bin/ditto extraction as the macOS release verifier.
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python3 tool/package_release_test.py
