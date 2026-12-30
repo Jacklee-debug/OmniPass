@@ -1,0 +1,42 @@
+name: Shared verification
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check source and locked Gradle inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tool/source_guard.py --public
+          echo '76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3  android/gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          grep -Fxq 'distributionSha256Sum=b84e04fa845fecba48551f425957641074fcc00a88a84d2aae5808743b35fc85' android/gradle/wrapper/gradle-wrapper.properties
+      - name: Scan checked-out files with Gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"
+          trap 'rm -rf "$d"' EXIT
+          curl -fsSL --retry 2 --max-time 90 https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz -o "$d/scan.tar.gz"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $d/scan.tar.gz" | sha256sum --check
+          tar -xzf "$d/scan.tar.gz" -C "$d" gitleaks
+          "$d/gitleaks" dir --redact=100 --no-banner --no-color .
+      - uses: ./.github/actions/prepare-flutter
+      - run: python3 tool/verify_test.py
+      - run: python3 tool/package_release_test.py
+      # verify.sh owns lib/test analysis and the non-golden regression run.
+      - run: dart analyze tool
+      - run: bash tool/verify.sh

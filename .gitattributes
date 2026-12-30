@@ -1,0 +1,13 @@
+# Keep executable entry points usable on Unix checkouts.
+*.sh text eol=lf
+/android/gradlew text eol=lf
+*.png binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.zip binary
+*.jar binary
+
+# Local workspace notes are excluded from git archive, not from existing history.
+/.hermes export-ignore
+/android/gradlew.bat text eol=crlf

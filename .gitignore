@@ -1,0 +1,97 @@
+# Dart/Pub
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+build/
+# Application pubspec.lock is intentionally kept for reproducible restores.
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+**/doc/api/
+**/ios/Flutter/.last_build_id
+
+# Generated
+*.g.dart
+*.freezed.dart
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/upload-keystore.jks
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+
+# Windows
+windows/flutter/ephemeral/
+
+# Secrets
+android/key.properties
+_keystore/
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.bak
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bundle
+*.7z
+
+# 个人数据与构建产物（不入库）
+backups/
+releases/
+build-kits/
+docs/conversations/
+
+# 构建产物（不入库）
+*.dmg
+
+# golden 测试失败产物（运行时生成）
+test/failures/
+
+# Local workspace notes and platform artifacts
+/.hermes/
+/.codex/
+*.apk
+*.aab
+*.ipa
+*.mobileprovision
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+**/__pycache__/
+*.pyc
+
+# Private contact configuration and exports, including crash recovery files.
+/.omnipass-contact.json
+omnipass_*.json
+omnipass_*.csv
+omnipass_exports/
+omnipass_backups/
+notif-debug*.log
+*.db.restore*
+*.db.migrated-*
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+*.db.tmp
+*.db.premigration*
+*.db.encrypted*
+*.db.plain*
+.keystore-password*
+**/keystore-password.txt

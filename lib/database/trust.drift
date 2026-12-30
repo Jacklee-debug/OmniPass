@@ -1,0 +1,118 @@
+-- Trust v2 storage only. No default active, no link to legacy DeviceLinks.
+CREATE TABLE trust_account_fences (
+ local_user_id TEXT NOT NULL PRIMARY KEY,
+ auth_generation INTEGER NOT NULL CHECK(typeof(auth_generation)='integer' AND auth_generation BETWEEN 1 AND 9007199254740991),
+ status TEXT NOT NULL CHECK(status IN ('active','suspended','deleting','deleted')),
+ mutation_id BLOB CHECK(mutation_id IS NULL OR (typeof(mutation_id)='blob' AND length(mutation_id)=32))
+);
+CREATE TABLE trust_owners (
+ owner_id BLOB NOT NULL PRIMARY KEY CHECK(typeof(owner_id)='blob' AND length(owner_id)=32),
+ local_user_id TEXT NOT NULL UNIQUE,
+ authority_id BLOB NOT NULL UNIQUE CHECK(typeof(authority_id)='blob' AND length(authority_id)=32),
+ root_public_key BLOB NOT NULL CHECK(typeof(root_public_key)='blob' AND length(root_public_key)=32),
+ target_device_id BLOB NOT NULL CHECK(typeof(target_device_id)='blob' AND length(target_device_id)=32),
+ authority_epoch INTEGER NOT NULL CHECK(typeof(authority_epoch)='integer' AND authority_epoch BETWEEN 1 AND 9007199254740991),
+ revocation_epoch INTEGER NOT NULL CHECK(typeof(revocation_epoch)='integer' AND revocation_epoch BETWEEN 1 AND 9007199254740991),
+ commit_seq INTEGER NOT NULL CHECK(typeof(commit_seq)='integer' AND commit_seq BETWEEN 1 AND 9007199254740991),
+ state_digest BLOB NOT NULL CHECK(typeof(state_digest)='blob' AND length(state_digest)=32),
+ status TEXT NOT NULL CHECK(status IN ('pending','active','suspended','retired')),
+ install_id BLOB NOT NULL CHECK(typeof(install_id)='blob' AND length(install_id)=32),
+ root_key_ref TEXT NOT NULL,
+ target_key_ref TEXT NOT NULL,
+ FOREIGN KEY(local_user_id) REFERENCES trust_account_fences(local_user_id)
+);
+CREATE TABLE trust_devices (
+ owner_id BLOB NOT NULL,
+ device_id BLOB NOT NULL CHECK(typeof(device_id)='blob' AND length(device_id)=32),
+ role INTEGER NOT NULL CHECK(role IN (1,2)),
+ device_generation INTEGER NOT NULL CHECK(typeof(device_generation)='integer' AND device_generation BETWEEN 1 AND 9007199254740991),
+ key_generation INTEGER NOT NULL CHECK(typeof(key_generation)='integer' AND key_generation BETWEEN 1 AND 9007199254740991),
+ signing_public_key BLOB NOT NULL CHECK(typeof(signing_public_key)='blob' AND length(signing_public_key)=32),
+ certificate_bytes BLOB NOT NULL CHECK(typeof(certificate_bytes)='blob' AND length(certificate_bytes) BETWEEN 1 AND 2048),
+ certificate_digest BLOB NOT NULL CHECK(typeof(certificate_digest)='blob' AND length(certificate_digest)=32),
+ state TEXT NOT NULL CHECK(state IN ('pending','active','revoked')),
+ PRIMARY KEY(owner_id,device_id),
+ UNIQUE(owner_id,signing_public_key),
+ FOREIGN KEY(owner_id) REFERENCES trust_owners(owner_id)
+);
+CREATE UNIQUE INDEX trust_one_target ON trust_devices(owner_id) WHERE role=1;
+CREATE TABLE trust_remote_credentials (
+ approver_local_user_id TEXT NOT NULL,
+ owner_id BLOB NOT NULL CHECK(typeof(owner_id)='blob' AND length(owner_id)=32),
+ approver_device_id BLOB NOT NULL CHECK(typeof(approver_device_id)='blob' AND length(approver_device_id)=32),
+ authority_id BLOB NOT NULL CHECK(typeof(authority_id)='blob' AND length(authority_id)=32),
+ root_public_key BLOB NOT NULL CHECK(typeof(root_public_key)='blob' AND length(root_public_key)=32),
+ target_device_id BLOB NOT NULL CHECK(typeof(target_device_id)='blob' AND length(target_device_id)=32),
+ target_public_key BLOB NOT NULL CHECK(typeof(target_public_key)='blob' AND length(target_public_key)=32),
+ device_generation INTEGER NOT NULL CHECK(typeof(device_generation)='integer' AND device_generation BETWEEN 1 AND 9007199254740991),
+ key_generation INTEGER NOT NULL CHECK(typeof(key_generation)='integer' AND key_generation BETWEEN 1 AND 9007199254740991),
+ credential_generation INTEGER NOT NULL CHECK(typeof(credential_generation)='integer' AND credential_generation BETWEEN 1 AND 9007199254740991),
+ authority_epoch INTEGER NOT NULL CHECK(typeof(authority_epoch)='integer' AND authority_epoch BETWEEN 1 AND 9007199254740991),
+ revocation_epoch INTEGER NOT NULL CHECK(typeof(revocation_epoch)='integer' AND revocation_epoch BETWEEN 1 AND 9007199254740991),
+ key_ref TEXT NOT NULL,
+ certificate_bytes BLOB NOT NULL CHECK(typeof(certificate_bytes)='blob' AND length(certificate_bytes) BETWEEN 1 AND 2048),
+ state TEXT NOT NULL CHECK(state IN ('pending','active','suspended','revoked')),
+ PRIMARY KEY(approver_local_user_id,owner_id,approver_device_id),
+ FOREIGN KEY(approver_local_user_id) REFERENCES trust_account_fences(local_user_id)
+);
+CREATE TABLE trust_login_challenges (
+ owner_id BLOB NOT NULL,
+ challenge_id BLOB NOT NULL CHECK(typeof(challenge_id)='blob' AND length(challenge_id)=32),
+ approver_device_id BLOB NOT NULL,
+ nonce BLOB NOT NULL CHECK(typeof(nonce)='blob' AND length(nonce)=32),
+ request_bytes BLOB NOT NULL CHECK(typeof(request_bytes)='blob' AND length(request_bytes) BETWEEN 1 AND 2048),
+ request_digest BLOB NOT NULL CHECK(typeof(request_digest)='blob' AND length(request_digest)=32),
+ authority_epoch INTEGER NOT NULL CHECK(typeof(authority_epoch)='integer' AND authority_epoch BETWEEN 1 AND 9007199254740991),
+ revocation_epoch INTEGER NOT NULL CHECK(typeof(revocation_epoch)='integer' AND revocation_epoch BETWEEN 1 AND 9007199254740991),
+ auth_generation INTEGER NOT NULL CHECK(typeof(auth_generation)='integer' AND auth_generation BETWEEN 1 AND 9007199254740991),
+ boot_id BLOB NOT NULL CHECK(typeof(boot_id)='blob' AND length(boot_id)=32),
+ attempt_fence BLOB NOT NULL CHECK(typeof(attempt_fence)='blob' AND length(attempt_fence)=32),
+ channel_binding BLOB NOT NULL CHECK(typeof(channel_binding)='blob' AND length(channel_binding)=32),
+ issued_at INTEGER NOT NULL CHECK(typeof(issued_at)='integer' AND issued_at BETWEEN 1 AND 9007199254740991),
+ expires_at INTEGER NOT NULL CHECK(typeof(expires_at)='integer' AND expires_at BETWEEN 1 AND 9007199254740991 AND expires_at>issued_at),
+ state TEXT NOT NULL CHECK(state IN ('pending','consumed','cancelled','expired')),
+ PRIMARY KEY(owner_id,challenge_id),
+ UNIQUE(owner_id,nonce), UNIQUE(owner_id,attempt_fence),
+ FOREIGN KEY(owner_id,approver_device_id) REFERENCES trust_devices(owner_id,device_id)
+);
+CREATE UNIQUE INDEX trust_one_pending_login ON trust_login_challenges(owner_id) WHERE state='pending';
+CREATE TABLE trust_grant_receipts (
+ owner_id BLOB NOT NULL,
+ grant_id BLOB NOT NULL CHECK(typeof(grant_id)='blob' AND length(grant_id)=32),
+ challenge_id BLOB NOT NULL,
+ issuer_device_id BLOB NOT NULL,
+ issuer_device_generation INTEGER NOT NULL CHECK(typeof(issuer_device_generation)='integer' AND issuer_device_generation BETWEEN 1 AND 9007199254740991),
+ issuer_key_generation INTEGER NOT NULL CHECK(typeof(issuer_key_generation)='integer' AND issuer_key_generation BETWEEN 1 AND 9007199254740991),
+ grant_digest BLOB NOT NULL CHECK(typeof(grant_digest)='blob' AND length(grant_digest)=32),
+ scope_digest BLOB NOT NULL CHECK(typeof(scope_digest)='blob' AND length(scope_digest)=32),
+ authority_epoch INTEGER NOT NULL CHECK(typeof(authority_epoch)='integer' AND authority_epoch BETWEEN 1 AND 9007199254740991),
+ revocation_epoch INTEGER NOT NULL CHECK(typeof(revocation_epoch)='integer' AND revocation_epoch BETWEEN 1 AND 9007199254740991),
+ auth_generation INTEGER NOT NULL CHECK(typeof(auth_generation)='integer' AND auth_generation BETWEEN 1 AND 9007199254740991),
+ consumed_at INTEGER NOT NULL CHECK(typeof(consumed_at)='integer' AND consumed_at BETWEEN 1 AND 9007199254740991),
+ PRIMARY KEY(owner_id,grant_id), UNIQUE(owner_id,challenge_id),
+ FOREIGN KEY(owner_id,challenge_id) REFERENCES trust_login_challenges(owner_id,challenge_id),
+ FOREIGN KEY(owner_id,issuer_device_id) REFERENCES trust_devices(owner_id,device_id)
+);
+CREATE TABLE trust_tombstones (
+ namespace_kind INTEGER NOT NULL CHECK(namespace_kind IN (1,2)),
+ owner_id BLOB NOT NULL CHECK(typeof(owner_id)='blob' AND length(owner_id)=32),
+ object_id BLOB NOT NULL CHECK(typeof(object_id)='blob' AND length(object_id)=32),
+ retired_generation INTEGER NOT NULL CHECK(typeof(retired_generation)='integer' AND retired_generation BETWEEN 1 AND 9007199254740991),
+ authority_epoch INTEGER NOT NULL CHECK(typeof(authority_epoch)='integer' AND authority_epoch BETWEEN 1 AND 9007199254740991),
+ revocation_epoch INTEGER NOT NULL CHECK(typeof(revocation_epoch)='integer' AND revocation_epoch BETWEEN 1 AND 9007199254740991),
+ reason TEXT NOT NULL CHECK(reason IN ('revoked','account','restore','password')),
+ local_user_scope TEXT NOT NULL DEFAULT '' CHECK((namespace_kind=1 AND local_user_scope='') OR (namespace_kind=2 AND length(local_user_scope)>0)),
+ PRIMARY KEY(namespace_kind,local_user_scope,owner_id,object_id,retired_generation)
+);
+CREATE TABLE trust_mutations (
+ owner_id BLOB NOT NULL,
+ mutation_id BLOB NOT NULL CHECK(typeof(mutation_id)='blob' AND length(mutation_id)=32),
+ base_seq INTEGER NOT NULL CHECK(typeof(base_seq)='integer' AND base_seq BETWEEN 1 AND 9007199254740990),
+ next_seq INTEGER NOT NULL CHECK(typeof(next_seq)='integer' AND next_seq=base_seq+1 AND next_seq<=9007199254740991),
+ old_digest BLOB NOT NULL CHECK(typeof(old_digest)='blob' AND length(old_digest)=32),
+ next_digest BLOB NOT NULL CHECK(typeof(next_digest)='blob' AND length(next_digest)=32),
+ kind TEXT NOT NULL CHECK(kind IN ('consume','revoke','suspend')),
+ payload_digest BLOB NOT NULL CHECK(typeof(payload_digest)='blob' AND length(payload_digest)=32),
+ PRIMARY KEY(owner_id,mutation_id), UNIQUE(owner_id,next_seq),
+ FOREIGN KEY(owner_id) REFERENCES trust_owners(owner_id)
+);
