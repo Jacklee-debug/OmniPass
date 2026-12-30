@@ -61,6 +61,10 @@ class GateTests(unittest.TestCase):
         stub = "#!" + sys.executable + "\n" + '''import json, os, pathlib, sys
 name = pathlib.Path(sys.argv[0]).name
 cfg = json.loads(pathlib.Path(os.environ['GATE_FIXTURE_CONFIG']).read_text())[name]
+if 'probe_dir' in cfg:
+    probe = pathlib.Path(cfg['probe_dir'])
+    probe.mkdir(mode=0o777)
+    (probe / 'file').touch(mode=0o666)
 with open(os.environ['GATE_FIXTURE_CALLS'], 'a') as f:
     f.write(json.dumps([name] + sys.argv[1:]) + '\\n')
 sys.stdout.write(cfg.get('stdout', ''))
@@ -73,7 +77,7 @@ sys.exit(cfg.get('rc', 0))
             path.chmod(0o755)
         self.calls = self.scratch / "calls.jsonl"
 
-    def run_gate(self, tmpdir=None):
+    def run_gate(self, tmpdir=None, *, umask=-1):
         config_path = self.scratch / "config.json"
         config_path.write_text(json.dumps(self.config))
         env = {"PATH": str(self.bin), "HOME": str(self.scratch), "TMPDIR": str(tmpdir or self.scratch),
@@ -81,7 +85,8 @@ sys.exit(cfg.get('rc', 0))
                "VERIFY_TEST_CHILD": "1", "LC_ALL": "C", "LANG": "C"}
         process = subprocess.Popen(["/bin/bash", str(self.root / "tool/verify.sh")],
                                    cwd=self.root, env=env, stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE, text=True, start_new_session=True)
+                                   stderr=subprocess.PIPE, text=True, start_new_session=True,
+                                   umask=umask)
         try:
             stdout, stderr = process.communicate(timeout=15)
         except subprocess.TimeoutExpired:
@@ -110,6 +115,16 @@ sys.exit(cfg.get('rc', 0))
     def test_valid_baseline(self):
         result = self.run_gate()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_flutter_creates_private_scratch_even_with_permissive_parent(self):
+        for mask in (0o022, 0o000, 0o077):
+            with self.subTest(parent_mask=oct(mask)):
+                probe = self.scratch / f"stage-{mask:o}"
+                self.config["flutter"]["probe_dir"] = str(probe)
+                result = self.run_gate(umask=mask)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(probe.stat().st_mode & 0o777, 0o700)
+                self.assertEqual((probe / "file").stat().st_mode & 0o777, 0o600)
 
     def test_analyzer_crash_preserves_rc(self):
         self.config["dart"] = {"stdout": "Analyzing lib, test...\n", "stderr": "analysis server crashed\n", "rc": 255}

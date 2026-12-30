@@ -15,6 +15,7 @@ import 'support/temp_workspace.dart';
 // statement/connection close counts, and no production timing hook is added.
 final class _Faults {
   Object? createError, statError, deleteError;
+  Future<void> Function(Directory)? beforeStat;
   void Function()? afterStat;
   Completer<void>? deleteEntered, deleteRelease;
   int creates = 0, stats = 0, deletes = 0, deleted = 0;
@@ -41,6 +42,7 @@ final class _DirectoryPort implements Directory {
     faults.stats++;
     final error = faults.statError;
     if (error != null) throw error;
+    await faults.beforeStat?.call(inner);
     final result = await inner.stat();
     faults.afterStat?.call();
     return result;
@@ -129,6 +131,39 @@ void main() {
       throwsA(same(failure)),
     );
     expect([faults.creates, faults.stats, faults.deletes], [1, 0, 0]);
+    expect(await snapshot(f.db), before);
+    expect(await f.dir.list().toList(), isEmpty);
+  });
+
+  test('O1 rejects a 0755 stage before import and cleans it once', () async {
+    final f = await _Fixture.open();
+    final before = await snapshot(f.db);
+    final faults = _Faults()
+      ..beforeStat = (dir) async {
+        // Only the newly created, empty test directory is made non-private.
+        expect(dir.parent.path, f.dir.path);
+        expect(await dir.list().toList(), isEmpty);
+        final result = await Process.run('chmod', ['0755', dir.path]);
+        expect(result.exitCode, 0);
+        expect((await dir.stat()).mode & 0x1ff, 0x1ed);
+      };
+    await expectLater(
+      f.service.importFromJsonStream(
+        chunks(f.text),
+        stagingRoot: _DirectoryPort(f.dir, faults),
+      ),
+      throwsA(
+        isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          'Stage directory is not private',
+        ),
+      ),
+    );
+    expect(
+      [faults.creates, faults.stats, faults.deletes, faults.deleted],
+      [1, 1, 1, 1],
+    );
     expect(await snapshot(f.db), before);
     expect(await f.dir.list().toList(), isEmpty);
   });

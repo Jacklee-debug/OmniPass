@@ -28,6 +28,8 @@ flutter test --no-pub --concurrency=1 test/remediation_platform_docs_test.dart
 flutter test --no-pub --concurrency=1 test/visual_acceptance_test.dart
 ```
 
+导入导出测试要求临时目录创建时的权限为 `0700`。统一门禁在启动子进程前设置 `umask 077`，只影响本次验证中新建的文件和目录。单独复现时可执行 `(umask 077 && flutter test --no-pub --concurrency=1 test/data10_encrypted_stage_preflight_test.dart test/data10_stage_ownership_test.dart)`。若目录权限仍不符合要求，应检查临时文件系统，不可放宽应用的权限校验。
+
 记录命令退出码、结构化测试报告和对应源码。远端 CI、视觉比较、平台运行及通知送达各自需要证据。
 
 ## GitHub 验证范围
