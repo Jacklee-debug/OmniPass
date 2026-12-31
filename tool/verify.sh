@@ -5,6 +5,9 @@
 # 注意：flutter analyze 在含中文的路径下会因 LSP 消息解析崩溃（已复现），
 # 因此分析一律使用 dart analyze；flutter test 不受影响。
 set -euo pipefail
+# Linux test processes can inherit 0022 and create a 0755 transfer stage.
+# Restrict new files at creation time, before Flutter or any test starts.
+umask 077
 cd "$(dirname "$0")/.."
 
 fail=0

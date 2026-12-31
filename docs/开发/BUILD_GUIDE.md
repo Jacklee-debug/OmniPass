@@ -28,11 +28,18 @@ flutter test --no-pub --concurrency=1 test/remediation_platform_docs_test.dart
 flutter test --no-pub --concurrency=1 test/visual_acceptance_test.dart
 ```
 
+导入导出测试要求临时目录创建时的权限为 `0700`。统一门禁在启动子进程前设置 `umask 077`，只影响本次验证中新建的文件和目录。单独复现时可执行 `(umask 077 && flutter test --no-pub --concurrency=1 test/data10_encrypted_stage_preflight_test.dart test/data10_stage_ownership_test.dart)`。若目录权限仍不符合要求，应检查临时文件系统，不可放宽应用的权限校验。
+
 记录命令退出码、结构化测试报告和对应源码。远端 CI、视觉比较、平台运行及通知送达各自需要证据。
 
 ## GitHub 验证范围
 
-[CI](../../.github/workflows/ci.yml)对主分支推送和面向主分支的拉取请求执行验证，也可以手动触发。[共享检查](../../.github/workflows/verify.yml)在执行项目构建前校验 Gradle Wrapper 与发行包摘要，扫描当前检出树并运行固定摘要的 Gitleaks。随后运行两组 Python 工具自测和 `dart analyze tool`，再调用统一验证脚本。通过后分别编译 Android Debug 和 macOS Release。CI 不上传调试包、DMG 或其他构建产物。
+[CI](../../.github/workflows/ci.yml)对主分支推送和面向主分支的拉取请求执行验证，也可以手动触发。[共享检查](../../.github/workflows/verify.yml)分两步执行。
+
+1. Ubuntu 校验 Gradle Wrapper 与发行包摘要，扫描当前检出树并运行固定摘要的 Gitleaks。随后运行 `python3 tool/verify_test.py`、`dart analyze tool` 和统一验证脚本。
+2. Ubuntu 检查通过后，macOS 运行 `python3 tool/package_release_test.py`。发布工具使用系统自带的 `/usr/bin/ditto` 解压并核对应用包，本地复现这组测试也需要 macOS。
+
+两步均通过后，CI 分别编译 Android Debug 和 macOS Release。CI 不上传调试包、DMG 或其他构建产物。
 
 SDK 与依赖准备集中在[本地组合操作](../../.github/actions/prepare-flutter/action.yml)。界面基准图需要匹配字体和渲染环境，真机覆盖安装与通知送达仍需单独验证。
 
