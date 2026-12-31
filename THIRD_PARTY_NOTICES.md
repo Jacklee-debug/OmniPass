@@ -1,6 +1,15 @@
 # 第三方依赖与素材核对
 
-本清单适用于 OmniPass 1.0.0+95 的源码准备。项目代码使用 [MIT](LICENSE)。下列组件请分别查阅各自的许可文本；此处不代替原文。
+本清单适用于 OmniPass 1.0.0+95 的源码。OmniPass 自有代码采用 [MIT](LICENSE)。第三方代码和素材保留各自的许可及版权声明。
+
+## Flutter 工程模板和图片
+
+| 来源 | 仓库中的使用范围 | 随源码附带的上游许可 |
+|---|---|---|
+| [Flutter SDK 3.44.6 工程模板](https://github.com/flutter/flutter/tree/3.44.6/packages/flutter_tools/templates/app) | `android/`、`ios/`、`macos/` 和 `windows/` 下由 Flutter 生成的工程配置、平台入口和原生窗口代码，包括在模板基础上修改的部分 | [Flutter SDK 许可原文](licenses/Flutter-SDK.txt) |
+| [flutter_template_images 5.0.0](https://pub.dev/packages/flutter_template_images/versions/5.0.0) | [iOS 启动图目录](ios/Runner/Assets.xcassets/LaunchImage.imageset) 中的 `LaunchImage.png`、`LaunchImage@2x.png` 和 `LaunchImage@3x.png` 透明占位图 | [模板图片许可原文](licenses/flutter_template_images.txt) |
+
+`flutter_template_images` 是 Flutter 工具使用的模板资源包。下方的应用依赖清单按应用锁文件统计，未单列这个工具依赖。更新 Flutter 或重新生成平台工程时，请一并核对两组模板的来源及许可。
 
 ## Dart 和 Flutter
 
@@ -18,6 +27,6 @@
 
 ## 品牌与界面素材
 
-项目维护者允许应用图标及本仓库中的平台尺寸变体随源码公开，允许保留在构建出的应用中。品牌名称用于识别项目。衍生项目请明确标注来源，勿暗示得到官方背书。该说明不转让商标权。
+项目维护者允许 [OmniPass 应用图标](assets/brand/approved-2026-10-26/omnipass-app-icon-256.png)及本仓库中的平台尺寸变体随源码公开，允许保留在构建出的应用中。[Windows 应用图标](windows/runner/resources/app_icon.ico)使用同一套 OmniPass 品牌图像。品牌名称用于识别项目。衍生项目请明确标注来源，勿暗示得到官方背书。该说明不转让商标权。
 
 界面测试图由项目自动化测试使用合成数据生成，随源码保留以供文档和回归验证。示例中第三方商户名称及标识归各自权利人所有。Material 图标见[上游许可](https://github.com/google/material-design-icons/blob/master/LICENSE)。内部图标设计稿不随源码分发。
