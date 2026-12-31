@@ -36,24 +36,27 @@ class AboutPage extends StatelessWidget {
             const SizedBox(height: 8),
             const Text('1. 设置中心 → 商户管理 → 新增商户（建档：品种 + 条目模板）'),
             const Text('2. 添加权益：选商户 → 权益类型自动限定 → 名称自动=商户+权益类型'),
-            const Text('3. 录条目：初始总量 / 当前剩余（小字提示已用），选条目类型'),
+            const Text('3. 录条目：先选条目类型，再按提示填写对应字段'),
             const Text('4. 设有效期与续费：到期日 + 续费周期 + 自动续费'),
             const Text('5. 到期提醒自动跑：手动续费多档防停、自动续费前提醒确认'),
           ]),
           // 条目类型速查
           _section('条目类型速查', Icons.menu_book_outlined, [
             const Text(
-              '每个条目 = 初始总量 + 当前剩余 + 有效期（小字提示已用）',
+              '每种类型的字段不同，请按实际业务选择：',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
-            const Text('余额：初始储值金额 / 当前余额（储值消费递减）'),
-            const Text('次数：总次数 / 剩余次数（限次使用）'),
-            const Text('积分：初始积分（可空）/ 当前积分（累积兑换）'),
-            const Text('里程：初始里程（可空）/ 当前里程（可分批到期）'),
-            const Text('服务权益：无数量——订阅类只有有效期+续费（如 chatgpt）'),
-            const Text('信用额度：总信用额度 / 可用额度（账单结算）'),
-            const Text('欠款：原始欠款 / 当前欠款（还款递减）'),
+            const Text('余额：初始储值 / 当前余额（API 预付金额）'),
+            const Text('次数：总次数 / 剩余次数'),
+            const Text('时长：按小时填写总时长 / 剩余时长'),
+            const Text('张数：按张填写总张数 / 剩余张数'),
+            const Text('积分：当前积分（初始可空）'),
+            const Text('里程：当前里程（初始可空）'),
+            const Text('服务权益：无数量，看服务期限和续费'),
+            const Text('信用额度：总授信 / 当前可用额度'),
+            const Text('欠款：原始欠款 / 当前待还'),
+            const Text('使用额度：初始额度 / 当前可用量（Credits/Token）'),
             const SizedBox(height: 6),
             const Text(
               '续费：周期（一次性/按月/按季/按年）+ 自动续费——'
@@ -100,7 +103,7 @@ class AboutPage extends StatelessWidget {
             ),
             _faq(
               '条目类型怎么选？',
-              '订阅类（chatgpt/视频会员）=服务权益（只有有效期）；有数量的=次数/余额/积分/里程；钱=信用额度/欠款。',
+              '例如，API 预付金额选“余额”，Credits/Token 选“使用额度”。服务权益看服务期限和续费。信用额度填总授信与当前可用额度，欠款看当前待还。',
             ),
             _faq('里程/积分分批到期怎么记？', '同商户下建多个条目、各带自己的到期日（如「11月到期批」「常规批」），到期各自提醒。'),
             _faq(
