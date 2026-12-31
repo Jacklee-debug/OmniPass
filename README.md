@@ -77,7 +77,9 @@ FLUTTER_SWIFT_PACKAGE_MANAGER=0 flutter build macos --debug --no-pub
 
 ## 参与协作
 
-项目已进入第二阶段。请阅读[项目协作规则](AGENTS.md)、[任务认领与交接流程](CONTRIBUTING.md)和 [AI 协作规范](docs/开发/AI协作规范.md)。同一修改范围由一位执行者负责写入，其他人员或 AI 可做只读审查。维护者负责最终决策与版本发布。
+项目由 Codex 主导开发，维护者决定合并和发布。GitHub Copilot 仅作备用，未经维护者本人针对当前任务明确授权不得调用，包括只读审查。
+
+请先阅读[项目协作规则](AGENTS.md)、[任务认领与交接流程](CONTRIBUTING.md)和 [AI 协作规范](docs/开发/AI协作规范.md)。
 
 请遵守[社区行为准则](CODE_OF_CONDUCT.md)。当前优先处理可复现的问题，暂不扩充功能。涉及账户隔离、数据丢失或隐私泄露时，请按[安全反馈说明](SECURITY.md)私下联系维护者。
 
