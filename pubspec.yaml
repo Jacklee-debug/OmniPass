@@ -1,7 +1,7 @@
 name: omnipass
 description: OmniPass 权益簿 — 个人数字权益管理（本地加密、不联网）
 publish_to: 'none'
-version: 1.0.0+95
+version: 1.0.1-beta.1+96
 
 environment:
   sdk: ^3.8.0
