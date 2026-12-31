@@ -32,7 +32,7 @@ build 95 沿用 **schema v23**。表和迁移由 [AppDatabase](../../lib/databas
 
 下表整理[类型清单](../../lib/core/constants/item_types.dart)和[产品字段说明](../../lib/features/settings/presentation/equity_catalog_manage.dart)，用于解释数据。当前字段行为请核对[六界面回归](../../test/equity_six_screens_test.dart)。
 
-| 类型 | 标识 | 基准 | 当前 | 固定单位或特有属性 |
+| 类型 | 标识 | 基准 | 当前 | 计量单位或特有属性 |
 |---|---|---|---|---|
 | 余额 | `balance` | 初始储值 | 当前余额 | 元 |
 | 次数 | `times` | 总次数 | 剩余次数 | 次 |
@@ -43,8 +43,11 @@ build 95 沿用 **schema v23**。表和迁移由 [AppDatabase](../../lib/databas
 | 服务权益 | `service` | 不计量 | 不计量 | 存储单位为期，业务看期限、续费周期和自动续费 |
 | 信用额度 | `credit` | 授信额度 | 可用额度 | 元，可记录账单日、还款日 |
 | 欠款 | `debt` | 初始欠款 | 当前欠款 | 元，可记录还款日 |
+| 使用额度 | `usage_quota` | 初始额度，可未知 | 当前可用量，必填 | `Credits` 或 `Token`，各自独立计量 |
 
-历史 `membership`、`miles`、`credits` 在部分读取路径分别兼容服务、里程、信用额度。不要据此改写原条目或假定所有输入入口都能处理旧键。数值边界见[数量规则](../../lib/core/constants/asset_quantity.dart)，余额和欠款的当前值允许带符号。
+使用额度按[非负整数](../../lib/core/constants/item_fields.dart)记录。初始额度未知时留空，当前可用量为零表示已用完。创建后不能切换单位或改成其他类型。API 预存款按余额记录，使用额度不计入金额合计。
+
+历史 `membership`、`miles`、`credits` 在部分读取路径分别兼容服务、里程、信用额度。`credits` 是历史类型标识，`Credits` 是使用额度的计量单位。不要据此改写原条目或假定所有输入入口都能处理旧键。数值边界见[数量规则](../../lib/core/constants/asset_quantity.dart)，余额和欠款的当前值允许带符号。
 
 ## 四、物理存储与交换边界
 

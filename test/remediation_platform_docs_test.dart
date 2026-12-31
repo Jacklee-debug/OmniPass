@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omnipass/core/constants/item_types.dart';
 
 String text(String name) {
   final root = Platform.environment['OMNIPASS_DOCS_ROOT'] ?? '.';
@@ -7,6 +8,28 @@ String text(String name) {
 }
 
 void main() {
+  test('数据库字段表逐项覆盖现行条目类型和使用额度单位', () {
+    final section = text(
+      'docs/架构/DATABASE.md',
+    ).split('## 三、条目类型与字段语义').last.split('\n## ').first;
+    final rows = section
+        .split('\n')
+        .where((line) => line.startsWith('|'))
+        .map((line) => line.split('|').map((cell) => cell.trim()).toList())
+        .where((cells) => cells.length == 7 && cells[2].startsWith('`'))
+        .toList();
+    expect(
+      rows.map((row) => (row[1], row[2])),
+      unorderedEquals(kItemTypes.map((type) => (type.label, '`${type.id}`'))),
+    );
+    final quota = rows.singleWhere((row) => row[2] == '`usage_quota`');
+    expect(quota[3], contains('初始额度'));
+    expect(quota[4], contains('当前可用量'));
+    for (final unit in quotaUnits) {
+      expect(quota[5], contains('`$unit`'));
+    }
+  });
+
   test(
     'SURF-06 current README and freeze agree on candidate schema 16 and failed audit',
     () {
