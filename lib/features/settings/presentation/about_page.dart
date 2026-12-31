@@ -153,7 +153,7 @@ class AboutPage extends StatelessWidget {
                 '· 多币种：外币按汇率折算成人民币合计\n'
                 '· 本机加密：数据库加密，账号密码用设备钥匙保护\n'
                 '· 备份与迁移：本机备份、JSON 完整导出（可导回）、CSV 摘要（仅查看）\n'
-                '\n内测期间如遇问题，请参阅下方反馈说明。',
+                '\n如遇问题，请参阅下方反馈说明。',
               ),
             ),
           ]),
@@ -169,7 +169,7 @@ class AboutPage extends StatelessWidget {
           // 用户反馈
           _section('用户反馈', Icons.mail_outline, [
             if (projectFeedbackEmail.isEmpty)
-              const Text('请私下联系内测邀请人。反馈时请使用虚构数据，勿附带真实账目、密码或备份。')
+              const Text('普通问题和建议可到 $feedbackIssues 提交。')
             else
               ListTile(
                 dense: true,
@@ -188,6 +188,8 @@ class AboutPage extends StatelessWidget {
                   }
                 },
               ),
+            const SizedBox(height: 8),
+            const Text('请使用虚构数据，勿附真实账目、密码、日志或备份。\n$privateFeedbackNotice'),
           ]),
           const SizedBox(height: 32),
         ],
