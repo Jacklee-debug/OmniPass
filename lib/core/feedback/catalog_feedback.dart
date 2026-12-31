@@ -8,6 +8,9 @@ const String projectFeedbackEmail = String.fromEnvironment(
   'OMNIPASS_CONTACT_EMAIL',
 );
 
+const feedbackIssues = 'GitHub 上 Jacklee-debug/OmniPass 仓库的 Issues';
+const privateFeedbackNotice = '安全、隐私或数据丢失问题请按仓库 SECURITY.md 私下报告。';
+
 String buildCatalogFeedbackText({
   required String layer,
   required String appVersion,

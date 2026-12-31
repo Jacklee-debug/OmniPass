@@ -5,7 +5,7 @@ import '../../app/theme.dart';
 import '../app_info.dart';
 import 'catalog_feedback.dart';
 
-/// 分类缺项反馈：给出邮箱与可复制的正文，不联网、不发邮件。
+/// 分类缺项反馈：给出反馈方式与可复制的正文，不联网、不发邮件。
 Future<void> showCatalogFeedbackDialog(
   BuildContext context, {
   required String layer,
@@ -26,7 +26,7 @@ Future<void> showCatalogFeedbackDialog(
           children: [
             Text(
               projectFeedbackEmail.isEmpty
-                  ? '请先核对下方正文，复制后私下交给内测邀请人。'
+                  ? '请先核对下方正文，复制后可到 $feedbackIssues 提交分类建议。'
                   : '请先核对下方正文，复制后可发至 $projectFeedbackEmail。',
               style: const TextStyle(fontSize: 13),
             ),
@@ -45,7 +45,8 @@ Future<void> showCatalogFeedbackDialog(
             ),
             const SizedBox(height: 8),
             Text(
-              '正文仅含分类层级和版本信息。请勿补充真实商户名、账号或凭据。',
+              '正文仅含分类层级和版本信息。请勿补充真实商户名、账号或凭据。\n'
+              '$privateFeedbackNotice',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
@@ -59,7 +60,7 @@ Future<void> showCatalogFeedbackDialog(
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: text));
             messenger.showSnackBar(
-              const SnackBar(content: Text('已复制，请勿粘贴到公开渠道')),
+              const SnackBar(content: Text('正文已复制，请只使用虚构示例')),
             );
           },
           child: const Text('复制正文'),
