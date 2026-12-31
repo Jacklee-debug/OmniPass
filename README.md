@@ -8,7 +8,7 @@
 
 [版本变化](CHANGELOG.md) · [构建指南](docs/开发/BUILD_GUIDE.md) · [贡献指南](CONTRIBUTING.md) · [隐私说明](PRIVACY.md) · [安全反馈](SECURITY.md)
 
-**冻结的朋友内测版为 1.0.0+95，数据库 schema v23。** 本分支包含交付后的隐私和工程调整，尚未发布新版本。 安装包由邀请人私下提供。源码仓库不含正式签名密钥或安装包。
+**[v1.0.0](https://github.com/Jacklee-debug/OmniPass/releases/tag/v1.0.0) 已发布纯源码，数据库 schema v23。** 本次发布不附安装包。源码包含内测交付后的隐私和工程调整。朋友内测版 1.0.0+95 继续冻结，安装包由邀请人私下提供。
 
 ## 可以记录什么
 
@@ -77,8 +77,8 @@ FLUTTER_SWIFT_PACKAGE_MANAGER=0 flutter build macos --debug --no-pub
 
 ## 参与协作
 
-项目处于首次开源准备阶段。参与前请阅读[项目协作规则](AGENTS.md)和[任务认领与交接流程](CONTRIBUTING.md)。同一修改范围由一位执行者负责写入，其他人员或 AI 可做只读审查。维护者负责最终决策与版本发布。
+项目已进入第二阶段。请阅读[项目协作规则](AGENTS.md)、[任务认领与交接流程](CONTRIBUTING.md)和 [AI 协作规范](docs/开发/AI协作规范.md)。同一修改范围由一位执行者负责写入，其他人员或 AI 可做只读审查。维护者负责最终决策与版本发布。
 
-请先阅读[贡献指南](CONTRIBUTING.md)和[社区行为准则](CODE_OF_CONDUCT.md)。内测期间优先处理可复现的问题。涉及账户隔离、数据丢失或隐私泄露时，请按[安全反馈说明](SECURITY.md)私下联系维护者。
+请遵守[社区行为准则](CODE_OF_CONDUCT.md)。当前优先处理可复现的问题，暂不扩充功能。涉及账户隔离、数据丢失或隐私泄露时，请按[安全反馈说明](SECURITY.md)私下联系维护者。
 
 项目代码采用 [MIT License](LICENSE)。依赖及素材范围见[第三方声明](THIRD_PARTY_NOTICES.md)。
